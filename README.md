@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/assets/landing/img/logo-ruang-rona.svg" alt="Ruang Rona Logo" width="120" />
+<img src="public/assets/landing/img/logo-ruang-rona.png" alt="Ruang Rona Logo" width="120" />
 
 # Ruang Rona
 
