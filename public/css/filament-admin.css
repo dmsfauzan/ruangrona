@@ -1,0 +1,42 @@
+/* Samakan tampilan panel admin Filament dengan area pelanggan Ruang Rona. */
+
+:root {
+    --radius-sm: 0.5rem;
+    --radius-md: 0.625rem;
+    --radius-lg: 0.75rem;
+    --radius-xl: 1rem;
+    --radius-2xl: 1.25rem;
+}
+
+/* Background surface sama dengan area user (#f6f7f9). */
+.fi-body {
+    background-color: #f6f7f9;
+}
+
+/* Kartu/section lebih lembut & rounded. */
+.fi-section {
+    border-radius: 1rem;
+    border-color: rgb(229 231 235 / 0.8);
+    box-shadow: 0 1px 2px 0 rgb(15 23 42 / 0.06);
+}
+
+.fi-sidebar,
+.fi-topbar {
+    border-color: rgb(229 231 235 / 0.9);
+}
+
+.fi-sidebar {
+    background-color: #ffffff;
+}
+
+/* Tabel & statistik overview. */
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat {
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px 0 rgb(15 23 42 / 0.06);
+}
+
+/* Tombol & input senada dengan area user. */
+.fi-btn {
+    border-radius: 0.625rem;
+}

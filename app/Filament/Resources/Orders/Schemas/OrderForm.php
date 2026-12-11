@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Filament\Resources\Orders\Schemas;
+
+use App\Models\Order;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Schema;
+
+class OrderForm
+{
+    public static function configure(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                Select::make('user_id')
+                    ->label('Akun Pelanggan')
+                    ->relationship('user', 'name')
+                    ->searchable()
+                    ->preload(),
+                Select::make('product_id')
+                    ->label('Paket')
+                    ->relationship('product', 'nama_produk')
+                    ->searchable()
+                    ->preload()
+                    ->required(),
+                TextInput::make('nama_pelanggan')
+                    ->label('Nama Pelanggan')
+                    ->required()
+                    ->maxLength(255),
+                TextInput::make('email')
+                    ->label('Email')
+                    ->email()
+                    ->required()
+                    ->maxLength(255),
+                TextInput::make('telepon')
+                    ->label('No. Handphone')
+                    ->tel()
+                    ->required()
+                    ->maxLength(20),
+                DatePicker::make('tanggal_booking')
+                    ->label('Tanggal Booking')
+                    ->required(),
+                Select::make('status')
+                    ->label('Status')
+                    ->options([
+                        Order::STATUS_PENDING => 'Menunggu Konfirmasi',
+                        Order::STATUS_CONFIRMED => 'Dikonfirmasi',
+                        Order::STATUS_COMPLETED => 'Selesai',
+                        Order::STATUS_CANCELLED => 'Dibatalkan',
+                    ])
+                    ->default(Order::STATUS_PENDING)
+                    ->required(),
+                FileUpload::make('bukti_pembayaran')
+                    ->label('Bukti Pembayaran')
+                    ->disk('public')
+                    ->directory('uploads/bukti')
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'application/pdf'])
+                    ->maxSize(5120)
+                    ->downloadable()
+                    ->openable()
+                    ->columnSpanFull(),
+            ]);
+    }
+}
