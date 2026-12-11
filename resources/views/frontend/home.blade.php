@@ -33,8 +33,8 @@
 
                     <div class="mt-10 flex items-center gap-4">
                         <div class="flex -space-x-3">
-                            @foreach (['user_686cc7813c1f86.72980735.jpg', 'user_6877b1beddfc68.50481438.jpg', 'user_6958b7abde2f77.95976060.jpeg', 'user_69849814199f09.39572243.jpg'] as $f)
-                                <img src="{{ \Illuminate\Support\Facades\Storage::url('uploads/'.$f) }}" alt="" class="h-10 w-10 rounded-full border-2 border-white object-cover">
+                            @foreach ([['AR', 'bg-primary-600'], ['BD', 'bg-accent-500'], ['CM', 'bg-sun-500 text-primary-900'], ['DN', 'bg-primary-800']] as $av)
+                                <span class="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white text-xs font-bold text-white {{ $av[1] }}">{{ $av[0] }}</span>
                             @endforeach
                         </div>
                         <div>
