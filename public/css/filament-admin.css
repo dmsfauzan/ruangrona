@@ -8,9 +8,9 @@
     --radius-2xl: 1.25rem;
 }
 
-/* Background surface sama dengan area user (#f6f7f9). */
+/* Background surface sama dengan area user (#f6f0e5). */
 .fi-body {
-    background-color: #f6f7f9;
+    background-color: #f6f0e5;
 }
 
 /* Kartu/section lebih lembut & rounded. */

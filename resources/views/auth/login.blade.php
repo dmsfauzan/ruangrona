@@ -24,12 +24,12 @@
         <div class="flex items-center justify-between">
             <label for="remember_me" class="inline-flex items-center">
                 <input id="remember_me" type="checkbox" name="remember"
-                       class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500">
+                       class="rounded border-gray-300 text-primary-600 shadow-sm focus:ring-primary-500">
                 <span class="ms-2 text-sm text-gray-600">Ingat saya</span>
             </label>
 
             @if (Route::has('password.request'))
-                <a class="text-sm font-medium text-indigo-600 hover:text-indigo-800" href="{{ route('password.request') }}">
+                <a class="text-sm font-medium text-primary-600 hover:text-primary-800" href="{{ route('password.request') }}">
                     Lupa password?
                 </a>
             @endif
@@ -42,6 +42,6 @@
 
     <p class="mt-6 text-center text-sm text-gray-600">
         Belum punya akun?
-        <a href="{{ route('register') }}" class="font-medium text-indigo-600 hover:text-indigo-800">Daftar di sini</a>
+        <a href="{{ route('register') }}" class="font-medium text-primary-600 hover:text-primary-800">Daftar di sini</a>
     </p>
 </x-guest-layout>

@@ -2,7 +2,7 @@
 
 @php
     $classes = match ($status) {
-        \App\Models\Order::STATUS_CONFIRMED => 'bg-blue-100 text-blue-800',
+        \App\Models\Order::STATUS_CONFIRMED => 'bg-accent-100 text-accent-800',
         \App\Models\Order::STATUS_COMPLETED => 'bg-green-100 text-green-800',
         \App\Models\Order::STATUS_CANCELLED => 'bg-red-100 text-red-800',
         default => 'bg-amber-100 text-amber-800',

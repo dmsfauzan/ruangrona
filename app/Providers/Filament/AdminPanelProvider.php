@@ -29,13 +29,13 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->brandName('Ruang Rona')
-            ->brandLogo(asset('assets/landing/img/logo-ruang-rona.svg'))
+            ->brandLogo(asset('assets/landing/img/logo-ruang-rona.png'))
             ->brandLogoHeight('2rem')
-            ->favicon(asset('assets/landing/img/logo-ruang-rona.svg'))
+            ->favicon(asset('assets/landing/img/logo-ruang-rona.png'))
             ->font('Inter')
             ->darkMode(false)
             ->colors([
-                'primary' => Color::hex('#1b84ff'),
+                'primary' => Color::hex('#5c7a45'),
             ])
             ->sidebarCollapsibleOnDesktop()
             ->renderHook(

@@ -38,7 +38,7 @@
             $cards = [
                 ['label' => 'Total Order', 'value' => $stats['total'], 'icon' => 'chart', 'chip' => 'bg-primary-50 text-primary-600'],
                 ['label' => 'Menunggu Konfirmasi', 'value' => $stats['pending'], 'icon' => 'clock', 'chip' => 'bg-amber-50 text-amber-600'],
-                ['label' => 'Dikonfirmasi', 'value' => $stats['confirmed'], 'icon' => 'check', 'chip' => 'bg-sky-50 text-sky-600'],
+                ['label' => 'Dikonfirmasi', 'value' => $stats['confirmed'], 'icon' => 'check', 'chip' => 'bg-sun-50 text-sun-600'],
                 ['label' => 'Selesai', 'value' => $stats['completed'], 'icon' => 'flag', 'chip' => 'bg-green-50 text-green-600'],
             ];
         @endphp

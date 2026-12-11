@@ -16,7 +16,7 @@
     <body class="min-h-screen bg-surface font-sans text-gray-800 antialiased">
         <div class="flex min-h-screen">
             {{-- Brand panel --}}
-            <div class="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-gradient-to-br from-primary-700 via-primary-600 to-primary-500 p-12 text-white lg:flex">
+            <div class="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-gradient-to-br from-primary-900 via-primary-800 to-primary-700 p-12 text-white lg:flex">
                 <div class="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-white/10"></div>
                 <div class="pointer-events-none absolute -bottom-24 -left-10 h-80 w-80 rounded-full bg-white/5"></div>
 

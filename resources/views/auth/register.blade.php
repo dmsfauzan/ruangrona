@@ -43,7 +43,7 @@
         <div>
             <x-input-label for="foto" value="Foto Profil (opsional)" />
             <input id="foto" name="foto" type="file" accept=".jpg,.jpeg,.png"
-                   class="mt-1 block w-full text-sm text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-4 file:py-2 file:text-sm file:font-medium file:text-indigo-700 hover:file:bg-indigo-100">
+                   class="mt-1 block w-full text-sm text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-primary-50 file:px-4 file:py-2 file:text-sm file:font-medium file:text-primary-700 hover:file:bg-primary-100">
             <x-input-error class="mt-2" :messages="$errors->get('foto')" />
         </div>
 
@@ -54,6 +54,6 @@
 
     <p class="mt-6 text-center text-sm text-gray-600">
         Sudah punya akun?
-        <a href="{{ route('login') }}" class="font-medium text-indigo-600 hover:text-indigo-800">Login di sini</a>
+        <a href="{{ route('login') }}" class="font-medium text-primary-600 hover:text-primary-800">Login di sini</a>
     </p>
 </x-guest-layout>
