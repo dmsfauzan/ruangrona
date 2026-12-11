@@ -8,7 +8,7 @@
     <title>@yield('title', 'Studio Foto Profesional Jakarta Timur') | {{ config('app.name', 'Ruang Rona') }}</title>
     <meta name="description" content="@yield('meta_description', 'Ruang Rona adalah studio foto profesional di Jakarta Timur yang melayani foto prewedding, keluarga, wisuda, produk, dan portrait.')">
 
-    <link rel="shortcut icon" href="{{ asset('assets/landing/img/logo-ruang-rona.svg') }}" type="image/x-icon">
+    <link rel="shortcut icon" href="{{ asset('assets/landing/img/logo-ruang-rona.png') }}" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800&display=swap" rel="stylesheet" />
     <link href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" rel="stylesheet">
@@ -32,7 +32,7 @@
     <header x-data="{ open: false }" class="sticky top-0 z-50 border-b border-gray-100 bg-white/85 backdrop-blur">
         <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
             <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-                <img src="{{ asset('assets/landing/img/logo-ruang-rona.svg') }}" alt="Ruang Rona" class="h-9 w-9 object-contain">
+                <img src="{{ asset('assets/landing/img/logo-ruang-rona.png') }}" alt="Ruang Rona" class="h-9 w-9 object-contain">
                 <span class="text-lg font-bold text-gray-900">Ruang Rona</span>
             </a>
 
@@ -120,7 +120,7 @@
             <div class="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
                 <div>
                     <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-                        <img src="{{ asset('assets/landing/img/logo-ruang-rona.svg') }}" alt="Ruang Rona" class="h-9 w-9 object-contain">
+                        <img src="{{ asset('assets/landing/img/logo-ruang-rona.png') }}" alt="Ruang Rona" class="h-9 w-9 object-contain">
                         <span class="text-lg font-bold text-gray-900">Ruang Rona</span>
                     </a>
                     <p class="mt-4 text-sm text-gray-500">Studio foto profesional di Jakarta Timur. Mengabadikan momen terbaikmu dengan hasil berkualitas.</p>

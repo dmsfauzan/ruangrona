@@ -7,7 +7,7 @@
 
         <title>{{ config('app.name', 'Ruang Rona') }}</title>
 
-        <link rel="shortcut icon" href="{{ asset('assets/landing/img/logo-ruang-rona.svg') }}" type="image/x-icon">
+        <link rel="shortcut icon" href="{{ asset('assets/landing/img/logo-ruang-rona.png') }}" type="image/x-icon">
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800&display=swap" rel="stylesheet" />
 
@@ -21,7 +21,7 @@
                 <div class="pointer-events-none absolute -bottom-24 -left-10 h-80 w-80 rounded-full bg-white/5"></div>
 
                 <a href="{{ route('home') }}" class="relative flex items-center gap-3">
-                    <img src="{{ asset('assets/landing/img/logo-ruang-rona.svg') }}" alt="Ruang Rona" class="h-10 w-10 object-contain">
+                    <img src="{{ asset('assets/landing/img/logo-ruang-rona.png') }}" alt="Ruang Rona" class="h-10 w-10 object-contain">
                     <span class="text-xl font-bold">Ruang Rona</span>
                 </a>
 
@@ -47,7 +47,7 @@
             {{-- Form panel --}}
             <div class="flex w-full flex-col justify-center px-6 py-10 sm:px-12 lg:w-1/2 lg:px-16">
                 <a href="{{ route('home') }}" class="mb-8 flex items-center justify-center gap-3 lg:hidden">
-                    <img src="{{ asset('assets/landing/img/logo-ruang-rona.svg') }}" alt="Ruang Rona" class="h-10 w-10 object-contain">
+                    <img src="{{ asset('assets/landing/img/logo-ruang-rona.png') }}" alt="Ruang Rona" class="h-10 w-10 object-contain">
                     <span class="text-xl font-bold text-gray-900">Ruang Rona</span>
                 </a>
 

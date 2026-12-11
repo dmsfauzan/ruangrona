@@ -7,7 +7,7 @@
 
     <title>@yield('title', 'Dashboard') | {{ config('app.name', 'Ruang Rona') }}</title>
 
-    <link rel="shortcut icon" href="{{ asset('assets/landing/img/logo-ruang-rona.svg') }}" type="image/x-icon">
+    <link rel="shortcut icon" href="{{ asset('assets/landing/img/logo-ruang-rona.png') }}" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800&display=swap" rel="stylesheet" />
 
@@ -31,7 +31,7 @@
                class="fixed inset-y-0 left-0 z-40 flex w-64 transform flex-col border-r border-gray-200 bg-white transition-transform duration-200 ease-in-out lg:translate-x-0">
             {{-- Brand --}}
             <div class="flex h-16 items-center gap-2.5 border-b border-gray-100 px-5">
-                <img src="{{ asset('assets/landing/img/logo-ruang-rona.svg') }}" alt="Ruang Rona" class="h-8 w-8 object-contain">
+                <img src="{{ asset('assets/landing/img/logo-ruang-rona.png') }}" alt="Ruang Rona" class="h-8 w-8 object-contain">
                 <div class="leading-tight">
                     <p class="text-sm font-bold text-gray-900">Ruang Rona</p>
                     <p class="text-[11px] text-gray-400">Area Pelanggan</p>
