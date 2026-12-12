@@ -15,7 +15,7 @@ Platform untuk memesan paket foto, mengunggah bukti pembayaran, memantau status 
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-38BDF8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![Filament](https://img.shields.io/badge/Filament-5-F59E0B?logo=laravel&logoColor=white)](https://filamentphp.com)
 [![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com)
-[![Tests](https://img.shields.io/badge/tests-41%20passing-brightgreen)](.github/workflows/tests.yml)
+[![Tests](https://img.shields.io/badge/tests-46%20passing-brightgreen)](.github/workflows/tests.yml)
 [![License](https://img.shields.io/badge/license-MIT-green)](#-lisensi)
 
 <a href="https://github.com/dmsfauzan/ruangrona">Repository</a> ·
@@ -229,11 +229,27 @@ public/
 
 ---
 
+## Panel Admin
+
+Dashboard admin bergaya vertical-menu bordered dengan navigasi berkelompok:
+
+| Grup | Menu |
+| --- | --- |
+| Manajemen Katalog | Paket Foto |
+| Manajemen Transaksi | Pesanan |
+| Manajemen Pelanggan | Pelanggan (read-only) |
+
+Widget dashboard: statistik pesanan, grafik pesanan 6 bulan, distribusi status, pesanan terbaru, dan paket terlaris.
+
+Alur status pesanan dijaga konsisten: `pending → confirmed → completed`, dan `pending/confirmed → cancelled`. Transisi lain ditolak.
+
+---
+
 ## Tema & UI
 
 Seluruh antarmuka memakai **Tailwind CSS** dengan satu design system:
 
-- **Warna primary** `#1b84ff` dan font **Inter**
+- **Warna primary** `#5c7a45` dan font **Inter**
 - Kartu `rounded-2xl`, border lembut, dan shadow halus
 - Tiga layout: `public` (landing), `user` (dashboard), `guest` (auth)
 - Panel admin Filament diselaraskan lewat `AdminPanelProvider` + `public/css/filament-admin.css`

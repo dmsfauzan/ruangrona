@@ -3,11 +3,15 @@
 namespace App\Filament\Resources\Orders\Tables;
 
 use App\Models\Order;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 
 class OrdersTable
@@ -16,66 +20,80 @@ class OrdersTable
     {
         return $table
             ->columns([
-                TextColumn::make('id')
-                    ->label('#')
-                    ->sortable(),
-                TextColumn::make('product.nama_produk')
-                    ->label('Paket')
-                    ->searchable()
-                    ->sortable(),
-                TextColumn::make('nama_pelanggan')
-                    ->label('Nama')
-                    ->searchable(),
-                TextColumn::make('email')
-                    ->label('Email')
-                    ->searchable()
-                    ->toggleable(),
-                TextColumn::make('telepon')
-                    ->label('No. HP')
-                    ->searchable(),
-                TextColumn::make('tanggal_booking')
-                    ->label('Tanggal Booking')
-                    ->date('d M Y')
-                    ->sortable(),
+                TextColumn::make('id')->label('#')->prefix('ORD-')->weight('bold')->sortable(),
+                TextColumn::make('nama_pelanggan')->label('Pelanggan')->searchable(),
+                TextColumn::make('product.nama_produk')->label('Paket')->placeholder('Tidak tersedia'),
+                TextColumn::make('tanggal_booking')->label('Tanggal Booking')->date('d M Y')->sortable(),
+                IconColumn::make('bukti_pembayaran')->label('Bukti')->icon(fn ($state) => $state ? 'heroicon-o-document-check' : 'heroicon-o-minus-circle')
+                    ->color(fn ($state) => $state ? 'success' : 'gray'),
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->formatStateUsing(fn ($state) => match ($state) {
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
                         Order::STATUS_CONFIRMED => 'Dikonfirmasi',
                         Order::STATUS_COMPLETED => 'Selesai',
                         Order::STATUS_CANCELLED => 'Dibatalkan',
                         default => 'Menunggu Konfirmasi',
                     })
-                    ->color(fn ($state) => match ($state) {
-                        Order::STATUS_COMPLETED => 'success',
+                    ->color(fn (string $state): string => match ($state) {
                         Order::STATUS_CONFIRMED => 'info',
+                        Order::STATUS_COMPLETED => 'success',
                         Order::STATUS_CANCELLED => 'danger',
                         default => 'warning',
                     }),
-                TextColumn::make('created_at')
-                    ->label('Dibuat')
-                    ->dateTime('d M Y H:i')
-                    ->sortable()
+                TextColumn::make('created_at')->label('Dibuat')->dateTime('d M Y H:i')->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
-                SelectFilter::make('status')
-                    ->label('Status')
-                    ->options([
-                        Order::STATUS_PENDING => 'Menunggu Konfirmasi',
-                        Order::STATUS_CONFIRMED => 'Dikonfirmasi',
-                        Order::STATUS_COMPLETED => 'Selesai',
-                        Order::STATUS_CANCELLED => 'Dibatalkan',
-                    ]),
+                SelectFilter::make('status')->label('Status')->options([
+                    Order::STATUS_PENDING => 'Menunggu Konfirmasi',
+                    Order::STATUS_CONFIRMED => 'Dikonfirmasi',
+                    Order::STATUS_COMPLETED => 'Selesai',
+                    Order::STATUS_CANCELLED => 'Dibatalkan',
+                ]),
+                SelectFilter::make('product')->label('Paket')
+                    ->relationship('product', 'nama_produk')->searchable()->preload(),
+                TernaryFilter::make('bukti_pembayaran')->label('Punya bukti bayar')
+                    ->queries(
+                        true: fn ($query) => $query->whereNotNull('bukti_pembayaran'),
+                        false: fn ($query) => $query->whereNull('bukti_pembayaran'),
+                        blank: fn ($query) => $query,
+                    ),
             ])
             ->recordActions([
+                ViewAction::make()->label('Detail'),
+                Action::make('bukti')
+                    ->label('Bukti Bayar')
+                    ->icon('heroicon-m-receipt-refund')
+                    ->url(fn (Order $record): ?string => $record->bukti_pembayaran ? route('orders.payment-proof', $record) : null)
+                    ->openUrlInNewTab()
+                    ->visible(fn (Order $record): bool => (bool) $record->bukti_pembayaran),
                 EditAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    self::transitionBulkAction('Konfirmasi', Order::STATUS_CONFIRMED, [Order::STATUS_PENDING]),
+                    self::transitionBulkAction('Selesaikan', Order::STATUS_COMPLETED, [Order::STATUS_CONFIRMED]),
+                    self::transitionBulkAction('Batalkan', Order::STATUS_CANCELLED, [Order::STATUS_PENDING, Order::STATUS_CONFIRMED]),
                     DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    /**
+     * @param  array<string>  $from
+     */
+    private static function transitionBulkAction(string $label, string $to, array $from): Action
+    {
+        return Action::make('transition-'.$to)
+            ->label($label)
+            ->icon($to === Order::STATUS_CANCELLED ? 'heroicon-m-x-circle' : 'heroicon-m-check-circle')
+            ->color($to === Order::STATUS_CANCELLED ? 'danger' : 'success')
+            ->requiresConfirmation()
+            ->action(fn ($records) => $records
+                ->filter(fn (Order $record) => in_array($record->status, $from, true))
+                ->each(fn (Order $record) => $record->update(['status' => $to])))
+            ->deselectRecordsAfterCompletion();
     }
 }

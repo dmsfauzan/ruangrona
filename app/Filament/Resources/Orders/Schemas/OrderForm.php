@@ -45,13 +45,16 @@ class OrderForm
                     ->required(),
                 Select::make('status')
                     ->label('Status')
-                    ->options([
-                        Order::STATUS_PENDING => 'Menunggu Konfirmasi',
-                        Order::STATUS_CONFIRMED => 'Dikonfirmasi',
-                        Order::STATUS_COMPLETED => 'Selesai',
-                        Order::STATUS_CANCELLED => 'Dibatalkan',
-                    ])
+                    ->options(Order::LABELS)
                     ->default(Order::STATUS_PENDING)
+                    ->disabled(fn (?Order $record): bool => in_array($record?->status, [Order::STATUS_COMPLETED, Order::STATUS_CANCELLED], true))
+                    ->dehydrateStateUsing(function ($state, ?Order $record): string {
+                        if (! $record || $state === $record->status) {
+                            return $state;
+                        }
+
+                        return Order::canTransitionTo($record->status, $state) ? $state : $record->status;
+                    })
                     ->required(),
                 FileUpload::make('bukti_pembayaran')
                     ->label('Bukti Pembayaran')

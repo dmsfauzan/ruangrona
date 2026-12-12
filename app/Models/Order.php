@@ -29,6 +29,42 @@ class Order extends Model
         self::STATUS_CANCELLED,
     ];
 
+    public const LABELS = [
+        self::STATUS_PENDING => 'Menunggu Konfirmasi',
+        self::STATUS_CONFIRMED => 'Dikonfirmasi',
+        self::STATUS_COMPLETED => 'Selesai',
+        self::STATUS_CANCELLED => 'Dibatalkan',
+    ];
+
+    /** Status yang boleh diambil setelah status tertentu. */
+    private const TRANSITIONS = [
+        self::STATUS_PENDING => [self::STATUS_CONFIRMED, self::STATUS_CANCELLED],
+        self::STATUS_CONFIRMED => [self::STATUS_COMPLETED, self::STATUS_CANCELLED],
+        self::STATUS_COMPLETED => [],
+        self::STATUS_CANCELLED => [],
+    ];
+
+    public static function label(?string $status): string
+    {
+        return self::LABELS[$status] ?? self::LABELS[self::STATUS_PENDING];
+    }
+
+    /**
+     * @return array<string, string> map status baru => label UI
+     */
+    public static function allowedTransitions(?string $from): array
+    {
+        return array_intersect_key(
+            self::LABELS,
+            array_flip(self::TRANSITIONS[$from] ?? [])
+        );
+    }
+
+    public static function canTransitionTo(string $from, string $to): bool
+    {
+        return in_array($to, self::TRANSITIONS[$from] ?? [], true);
+    }
+
     protected function casts(): array
     {
         return [
