@@ -21,6 +21,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/status-order', [OrderController::class, 'index'])->name('orders.index');
         Route::get('/status-order/{order}', [OrderController::class, 'show'])->name('orders.show');
         Route::get('/status-order/{order}/bukti-pembayaran', [OrderController::class, 'bukti'])->name('orders.payment-proof');
+        Route::post('/status-order/{order}/bukti-pembayaran', [OrderController::class, 'uploadProof'])->name('orders.payment-proof.store');
         Route::post('/paket/{product}/pesan', [OrderController::class, 'store'])->name('orders.store');
     });
 

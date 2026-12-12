@@ -62,6 +62,7 @@ class OrderTest extends TestCase
             'email' => 'budi@example.com',
             'telepon' => '08123456789',
             'tanggal' => now()->addDay()->format('Y-m-d'),
+            'payment_method' => 'transfer',
             'bukti_pembayaran' => UploadedFile::fake()->image('bukti.jpg'),
         ]);
 
@@ -97,6 +98,7 @@ class OrderTest extends TestCase
             'email' => 'budi@example.com',
             'telepon' => '08123456789',
             'tanggal' => now()->addDay()->format('Y-m-d'),
+            'payment_method' => 'transfer',
             'bukti_pembayaran' => UploadedFile::fake()->image('bukti.jpg'),
         ])->assertRedirect(route('verification.notice'));
 
@@ -116,6 +118,7 @@ class OrderTest extends TestCase
             'email' => 'budi@example.com',
             'telepon' => '08123456789',
             'tanggal' => now()->addDay()->format('Y-m-d'),
+            'payment_method' => 'transfer',
             'bukti_pembayaran' => UploadedFile::fake()->image('bukti.jpg'),
         ])->assertNotFound();
 
@@ -136,7 +139,7 @@ class OrderTest extends TestCase
             'tanggal' => now()->subDay()->format('Y-m-d'),
         ]);
 
-        $response->assertSessionHasErrors(['nama', 'email', 'telepon', 'tanggal', 'bukti_pembayaran']);
+        $response->assertSessionHasErrors(['nama', 'email', 'telepon', 'tanggal', 'payment_method']);
         $this->assertDatabaseCount('orders', 0);
     }
 

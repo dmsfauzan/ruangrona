@@ -21,24 +21,26 @@ class OrdersTable
         return $table
             ->columns([
                 TextColumn::make('id')->label('#')->prefix('ORD-')->weight('bold')->sortable(),
+                TextColumn::make('invoice')->label('Invoice')->searchable(),
                 TextColumn::make('nama_pelanggan')->label('Pelanggan')->searchable(),
                 TextColumn::make('product.nama_produk')->label('Paket')->placeholder('Tidak tersedia'),
                 TextColumn::make('tanggal_booking')->label('Tanggal Booking')->date('d M Y')->sortable(),
+                TextColumn::make('payment_method')->label('Metode')
+                    ->formatStateUsing(fn (string $state): string => Order::labelMethod($state))
+                    ->badge(),
+                TextColumn::make('amount_due')->label('Tagihan DP')
+                    ->formatStateUsing(fn ($state): string => 'Rp '.number_format((int) $state, 0, ',', '.'))
+                    ->alignEnd(),
                 IconColumn::make('bukti_pembayaran')->label('Bukti')->icon(fn ($state) => $state ? 'heroicon-o-document-check' : 'heroicon-o-minus-circle')
                     ->color(fn ($state) => $state ? 'success' : 'gray'),
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        Order::STATUS_CONFIRMED => 'Dikonfirmasi',
-                        Order::STATUS_COMPLETED => 'Selesai',
-                        Order::STATUS_CANCELLED => 'Dibatalkan',
-                        default => 'Menunggu Konfirmasi',
-                    })
+                    ->formatStateUsing(fn (string $state): string => Order::label($state))
                     ->color(fn (string $state): string => match ($state) {
                         Order::STATUS_CONFIRMED => 'info',
                         Order::STATUS_COMPLETED => 'success',
-                        Order::STATUS_CANCELLED => 'danger',
+                        Order::STATUS_CANCELLED, Order::STATUS_EXPIRED => 'danger',
                         default => 'warning',
                     }),
                 TextColumn::make('created_at')->label('Dibuat')->dateTime('d M Y H:i')->sortable()
@@ -46,12 +48,7 @@ class OrdersTable
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
-                SelectFilter::make('status')->label('Status')->options([
-                    Order::STATUS_PENDING => 'Menunggu Konfirmasi',
-                    Order::STATUS_CONFIRMED => 'Dikonfirmasi',
-                    Order::STATUS_COMPLETED => 'Selesai',
-                    Order::STATUS_CANCELLED => 'Dibatalkan',
-                ]),
+                SelectFilter::make('status')->label('Status')->options(Order::LABELS),
                 SelectFilter::make('product')->label('Paket')
                     ->relationship('product', 'nama_produk')->searchable()->preload(),
                 TernaryFilter::make('bukti_pembayaran')->label('Punya bukti bayar')
@@ -62,6 +59,16 @@ class OrdersTable
                     ),
             ])
             ->recordActions([
+                Action::make('verify-payment')
+                    ->label('Verifikasi Bayar')
+                    ->icon('heroicon-m-check-badge')
+                    ->color('success')
+                    ->requiresConfirmation()
+                    ->action(fn (Order $record) => $record->update([
+                        'amount_paid' => $record->amount_due,
+                        'status' => Order::STATUS_CONFIRMED,
+                    ]))
+                    ->visible(fn (Order $record): bool => $record->hasProof() && $record->status === Order::STATUS_PENDING),
                 ViewAction::make()->label('Detail'),
                 Action::make('bukti')
                     ->label('Bukti Bayar')

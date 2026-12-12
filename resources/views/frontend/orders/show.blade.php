@@ -115,6 +115,58 @@
                 </div>
             </div>
 
+            <div class="card">
+                <div class="card-header"><h3 class="card-title">Pembayaran</h3></div>
+                <div class="card-body space-y-3 text-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-500">Invoice</span>
+                        <span class="font-medium text-gray-800">{{ $order->invoice }}</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-500">Metode</span>
+                        <span class="font-medium text-gray-800">{{ \App\Models\Order::labelMethod($order->payment_method) }}</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-500">Harga Paket</span>
+                        <span class="font-medium text-gray-800">{{ $order->product?->harga_rupiah ?? '-' }}</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-500">Tagihan DP</span>
+                        <span class="font-semibold text-primary-700">Rp {{ number_format($order->amount_due, 0, ',', '.') }}</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-500">Jatuh Tempo</span>
+                        <span class="font-medium text-gray-800">{{ $order->payment_due_at?->format('d M Y H:i') ?? '-' }}</span>
+                    </div>
+                </div>
+            </div>
+
+            @if ($order->status === \App\Models\Order::STATUS_EXPIRED)
+                <div class="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                    Batas pembayaran telah lewat. Pesanan ini tidak diproses.
+                </div>
+            @elseif ($order->hasProof())
+                <div class="rounded-2xl border border-green-200 bg-green-50 p-4 text-sm text-green-700">
+                    Bukti pembayaran sudah diterima. Menunggu verifikasi admin.
+                </div>
+            @else
+                <form action="{{ route('orders.payment-proof.store', $order) }}" method="POST" enctype="multipart/form-data" class="card">
+                    @csrf
+                    <div class="card-body text-sm">
+                        <p class="font-semibold text-gray-800">Unggah Bukti Bayar</p>
+                        <p class="mt-1 text-xs text-gray-500">
+                            Transfer DP <strong>Rp {{ number_format($order->amount_due, 0, ',', '.') }}</strong> ke
+                            {{ config('payments.bank.name') }} {{ config('payments.bank.number') }}
+                            a/n {{ config('payments.bank.holder') }}, lalu unggah bukti di bawah.
+                        </p>
+                        <input type="file" name="bukti_pembayaran" accept=".jpg,.jpeg,.png,.pdf" required class="mt-3 block w-full text-xs text-gray-600">
+                        <p class="mt-1 text-xs text-gray-400">JPG, PNG, atau PDF. Maks 5 MB.</p>
+                        @error('bukti_pembayaran')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                        <button type="submit" class="btn-primary mt-3 py-2">Kirim Bukti Bayar</button>
+                    </div>
+                </form>
+            @endif
+
             <div class="card border-primary-100 bg-primary-50/50">
                 <div class="card-body">
                     <p class="text-sm text-primary-800">

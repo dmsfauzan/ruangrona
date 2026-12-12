@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Order;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreOrderRequest extends FormRequest
 {
@@ -21,7 +23,8 @@ class StoreOrderRequest extends FormRequest
             'email' => ['required', 'email', 'max:100'],
             'telepon' => ['required', 'string', 'max:20', 'regex:/^[0-9+\-\s()]+$/'],
             'tanggal' => ['required', 'date', 'after_or_equal:today'],
-            'bukti_pembayaran' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
+            'payment_method' => ['required', Rule::in(array_keys(Order::PAYMENT_METHODS))],
+            'bukti_pembayaran' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
         ];
     }
 
@@ -38,7 +41,8 @@ class StoreOrderRequest extends FormRequest
             'telepon.regex' => 'Nomor handphone hanya boleh berisi angka.',
             'tanggal.required' => 'Tanggal booking wajib diisi.',
             'tanggal.after_or_equal' => 'Tanggal booking tidak boleh sebelum hari ini.',
-            'bukti_pembayaran.required' => 'Bukti pembayaran wajib diunggah.',
+            'payment_method.required' => 'Metode pembayaran wajib dipilih.',
+            'payment_method.in' => 'Metode pembayaran tidak valid.',
             'bukti_pembayaran.mimes' => 'Bukti pembayaran harus berupa JPG, JPEG, PNG, atau PDF.',
             'bukti_pembayaran.max' => 'Ukuran bukti pembayaran maksimal 5 MB.',
         ];

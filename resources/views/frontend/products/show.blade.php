@@ -22,7 +22,7 @@
                 {{-- Detail --}}
                 <div class="lg:col-span-3">
                     <div class="overflow-hidden rounded-2xl border border-gray-100 shadow-card">
-                        <img src="{{ $product->foto_produk ? \Illuminate\Support\Facades\Storage::url($product->foto_produk) : asset('assets/landing/img/Studio1.jpg') }}"
+                        <img src="{{ $product->foto_url }}"
                              alt="{{ $product->nama_produk }}" class="h-[380px] w-full object-cover lg:h-[460px]">
                     </div>
 
@@ -79,10 +79,20 @@
                                     </div>
 
                                     <div>
-                                        <label for="bukti_pembayaran" class="form-label">Bukti Pembayaran</label>
-                                        <input type="file" id="bukti_pembayaran" name="bukti_pembayaran" accept=".jpg,.jpeg,.png,.pdf" required
+                                        <label for="payment_method" class="form-label">Metode Pembayaran</label>
+                                        <select id="payment_method" name="payment_method" required class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-primary-500 focus:ring-primary-500 @error('payment_method') border-red-400 @enderror">
+                                            <option value="transfer" @selected(old('payment_method', 'transfer') === 'transfer')>Transfer Bank</option>
+                                            <option value="cash" @selected(old('payment_method') === 'cash')>Bayar di Studio</option>
+                                        </select>
+                                        <p class="mt-1 text-xs text-gray-400">DP {{ config('payments.dp_percent') }}% dibayar untuk mengunci jadwal.</p>
+                                        @error('payment_method')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                                    </div>
+
+                                    <div>
+                                        <label for="bukti_pembayaran" class="form-label">Bukti Pembayaran <span class="font-normal text-gray-400">(opsional)</span></label>
+                                        <input type="file" id="bukti_pembayaran" name="bukti_pembayaran" accept=".jpg,.jpeg,.png,.pdf"
                                                class="block w-full text-sm text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-primary-50 file:px-4 file:py-2 file:text-sm file:font-medium file:text-primary-700 hover:file:bg-primary-100 @error('bukti_pembayaran') border border-red-400 rounded-lg p-1 @enderror">
-                                        <p class="mt-1 text-xs text-gray-400">Format JPG, PNG, atau PDF. Maks 5 MB.</p>
+                                        <p class="mt-1 text-xs text-gray-400">Bukti bisa diunggah sekarang atau setelah pesanan dibuat.</p>
                                         @error('bukti_pembayaran')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
                                     </div>
 
@@ -97,11 +107,24 @@
                         </div>
 
                         <div class="mt-4 rounded-2xl border border-gray-100 bg-gray-50 p-5 text-sm text-gray-600">
-                            <p class="font-semibold text-gray-800">Info Pembayaran</p>
-                            <ul class="mt-2 space-y-1">
-                                <li>Bank BCA - 2730408334 a/n Dimas Fauzan Dwiputra</li>
-                                <li>Dana - 082111053731 a/n Dimas Fauzan Dwiputra</li>
-                            </ul>
+                            <p class="font-semibold text-gray-800">Cara Booking</p>
+                            <ol class="mt-3 space-y-3">
+                                <li class="flex gap-3">
+                                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-100 text-xs font-bold text-primary-700">1</span>
+                                    <span><span class="font-medium text-gray-800">Isi form booking.</span> Pilih tanggal dan metode pembayaran.</span>
+                                </li>
+                                <li class="flex gap-3">
+                                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-100 text-xs font-bold text-primary-700">2</span>
+                                    <span><span class="font-medium text-gray-800">Bayar DP {{ config('payments.dp_percent') }}%.</span> Instruksi pembayaran muncul di halaman pesanan.</span>
+                                </li>
+                                <li class="flex gap-3">
+                                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-100 text-xs font-bold text-primary-700">3</span>
+                                    <span><span class="font-medium text-gray-800">Unggah bukti bayar.</span> Admin memverifikasi dalam 1×24 jam.</span>
+                                </li>
+                            </ol>
+                            <a href="https://wa.me/{{ config('payments.whatsapp') }}" target="_blank" rel="noopener" class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-primary-700 hover:text-primary-800">
+                                Butuh bantuan? Chat admin
+                            </a>
                         </div>
                     </div>
                 </div>

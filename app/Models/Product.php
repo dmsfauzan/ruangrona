@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 #[Fillable(['nama_produk', 'slug', 'deskripsi_produk', 'harga_produk', 'foto_produk', 'is_active'])]
@@ -67,5 +68,19 @@ class Product extends Model
     public function getHargaRupiahAttribute(): string
     {
         return 'Rp '.number_format($this->harga_produk, 0, ',', '.');
+    }
+
+    /**
+     * URL foto paket: upload admin (disk public) atau asset statis bawaan.
+     */
+    public function getFotoUrlAttribute(): string
+    {
+        if (! filled($this->foto_produk)) {
+            return asset('assets/landing/img/Studio1.jpg');
+        }
+
+        return Storage::disk('public')->exists($this->foto_produk)
+            ? Storage::disk('public')->url($this->foto_produk)
+            : asset($this->foto_produk);
     }
 }

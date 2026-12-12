@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreOrderRequest;
+use App\Http\Requests\StorePaymentProofRequest;
 use App\Models\Order;
 use App\Models\Product;
 use Illuminate\Contracts\View\View;
@@ -38,7 +39,9 @@ class OrderController extends Controller
 
         $data = $request->validated();
 
-        $path = $request->file('bukti_pembayaran')->store('uploads/bukti', 'local');
+        $path = $request->hasFile('bukti_pembayaran')
+            ? $request->file('bukti_pembayaran')->store('uploads/bukti', 'local')
+            : null;
 
         $order = Order::create([
             'user_id' => $request->user()->id,
@@ -49,11 +52,35 @@ class OrderController extends Controller
             'tanggal_booking' => $data['tanggal'],
             'bukti_pembayaran' => $path,
             'status' => Order::STATUS_PENDING,
+            'invoice_no' => Order::nextInvoiceNumber(),
+            'payment_method' => $data['payment_method'],
+            'amount_due' => Order::dpAmount($product->harga_produk),
+            'payment_due_at' => now()->addHours((int) config('payments.due_hours')),
         ]);
 
         return redirect()
             ->route('orders.show', $order)
-            ->with('status', 'Pesanan berhasil dibuat. Silakan tunggu konfirmasi dari admin.');
+            ->with('status', 'Pesanan berhasil dibuat. Selesaikan pembayaran sebelum batas waktu.');
+    }
+
+    /**
+     * Unggah bukti pembayaran setelah pesanan dibuat.
+     */
+    public function uploadProof(StorePaymentProofRequest $request, Order $order): RedirectResponse
+    {
+        $this->authorize('view', $order);
+
+        abort_if(in_array($order->status, [Order::STATUS_CANCELLED, Order::STATUS_EXPIRED], true), 403);
+
+        if ($order->bukti_pembayaran) {
+            Storage::disk('local')->delete($order->bukti_pembayaran);
+        }
+
+        $order->update([
+            'bukti_pembayaran' => $request->file('bukti_pembayaran')->store('uploads/bukti', 'local'),
+        ]);
+
+        return back()->with('status', 'Bukti pembayaran diunggah. Menunggu verifikasi admin.');
     }
 
     /**

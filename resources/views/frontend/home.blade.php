@@ -134,7 +134,7 @@
                 @forelse ($products as $product)
                     <div class="group flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-card transition hover:-translate-y-1 hover:shadow-dropdown">
                         <div class="relative h-52 overflow-hidden">
-                            <img src="{{ $product->foto_produk ? \Illuminate\Support\Facades\Storage::url($product->foto_produk) : asset('assets/landing/img/Studio1.jpg') }}"
+                            <img src="{{ $product->foto_url }}"
                                  alt="{{ $product->nama_produk }}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
                         </div>
                         <div class="flex flex-1 flex-col p-6">
