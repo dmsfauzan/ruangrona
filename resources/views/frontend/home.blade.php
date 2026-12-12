@@ -254,11 +254,12 @@
                 @foreach ($faqs as $i => $faq)
                     <div class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-card">
                         <button @click="open = open === {{ $i }} ? null : {{ $i }}"
-                                class="flex w-full items-center justify-between gap-4 px-5 py-4 text-left">
+                                :aria-expanded="open === {{ $i }}" aria-controls="faq-panel-{{ $i }}"
+                                class="flex w-full items-center justify-between gap-4 px-5 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
                             <span class="font-medium text-gray-900">{{ $faq[0] }}</span>
-                            <svg :class="open === {{ $i }} ? 'rotate-180 text-primary-600' : 'text-gray-400'" class="h-5 w-5 shrink-0 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+                            <svg aria-hidden="true" :class="open === {{ $i }} ? 'rotate-180 text-primary-600' : 'text-gray-400'" class="h-5 w-5 shrink-0 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
                         </button>
-                        <div x-show="open === {{ $i }}" x-cloak x-transition class="px-5 pb-4 text-sm text-gray-500">
+                        <div id="faq-panel-{{ $i }}" x-show="open === {{ $i }}" x-cloak x-transition class="px-5 pb-4 text-sm text-gray-500">
                             {{ $faq[1] }}
                         </div>
                     </div>

@@ -26,7 +26,7 @@
              class="fixed inset-0 z-30 bg-gray-900/40 backdrop-blur-sm lg:hidden"></div>
 
         {{-- Sidebar --}}
-        <aside x-cloak
+        <aside x-cloak id="sidebar-navigation"
                :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
                class="fixed inset-y-0 left-0 z-40 flex w-64 transform flex-col border-r border-gray-200 bg-white transition-transform duration-200 ease-in-out lg:translate-x-0">
             {{-- Brand --}}
@@ -94,8 +94,8 @@
                     </div>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" title="Logout"
-                                class="rounded-lg p-2 text-gray-400 transition hover:bg-red-50 hover:text-red-600">
+                        <button type="submit" title="Logout" aria-label="Logout"
+                                class="rounded-lg p-2 text-gray-400 transition hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500">
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"/></svg>
                         </button>
                     </form>
@@ -108,8 +108,10 @@
             {{-- Topbar --}}
             <header class="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-gray-200 bg-white/80 px-4 backdrop-blur sm:px-6 lg:px-8">
                 <div class="flex items-center gap-3">
-                    <button @click="sidebarOpen = true" class="rounded-lg p-2 text-gray-500 hover:bg-gray-100 lg:hidden">
-                        <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    <button @click="sidebarOpen = true" :aria-expanded="sidebarOpen" aria-controls="sidebar-navigation"
+                            aria-label="Buka menu navigasi"
+                            class="rounded-lg p-2 text-gray-500 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 lg:hidden">
+                        <svg aria-hidden="true" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
                     </button>
                     <div>
                         <h1 class="text-base font-semibold text-gray-900">@yield('title', 'Dashboard')</h1>

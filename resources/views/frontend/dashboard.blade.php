@@ -17,7 +17,7 @@
         <div class="pointer-events-none absolute -bottom-20 right-24 h-40 w-40 rounded-full bg-white/5"></div>
         <div class="relative flex flex-wrap items-center justify-between gap-6">
             <div class="flex items-center gap-4">
-                <img src="{{ $avatar }}" alt="Avatar" class="h-16 w-16 rounded-2xl object-cover ring-4 ring-white/30">
+                <img src="{{ $avatar }}" alt="Foto profil {{ $user->name }}" class="h-16 w-16 rounded-2xl object-cover ring-4 ring-white/30">
                 <div>
                     <p class="text-sm text-white/80">Selamat datang kembali,</p>
                     <h2 class="text-xl font-bold sm:text-2xl">{{ $user->name }}</h2>
@@ -98,7 +98,7 @@
                                 <p class="text-xs text-gray-500">Order #{{ $order->id }} · {{ $order->tanggal_booking?->format('d M Y') }}</p>
                             </div>
                             <x-status-badge :status="$order->status" />
-                            <a href="{{ route('orders.show', $order) }}" class="btn-ghost hidden sm:inline-flex">Detail</a>
+                            <a href="{{ route('orders.show', $order) }}" class="btn-ghost inline-flex">Detail</a>
                         </div>
                     @endforeach
                 </div>

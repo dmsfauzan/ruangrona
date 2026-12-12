@@ -55,7 +55,7 @@ class OrderForm
                     ->required(),
                 FileUpload::make('bukti_pembayaran')
                     ->label('Bukti Pembayaran')
-                    ->disk('public')
+                    ->disk('local')
                     ->directory('uploads/bukti')
                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'application/pdf'])
                     ->maxSize(5120)

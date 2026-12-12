@@ -8,18 +8,29 @@ use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class ImportLegacyData extends Command
 {
-    protected $signature = 'legacy:import {--force : Hapus data order/produk & user non-admin sebelum import}';
+    protected $signature = 'legacy:import
+                            {--force : Hapus data order/produk & user non-admin sebelum import}
+                            {--dry-run : Tampilkan rencana import tanpa menulis ke database}';
 
     protected $description = 'Import data dari database legacy (users, produk, order) ke skema Laravel';
 
-    private string $publicPath;
+    /** @var array<string, string> */
+    private array $storageRoots;
+
+    private bool $dryRun = false;
 
     public function handle(): int
     {
-        $this->publicPath = storage_path('app/public');
+        $this->storageRoots = array_filter([
+            storage_path('app/private'),
+            storage_path('app/public'),
+        ], 'is_dir');
+
+        $this->dryRun = (bool) $this->option('dry-run');
 
         try {
             DB::connection('legacy')->getPdo();
@@ -29,12 +40,23 @@ class ImportLegacyData extends Command
             return self::FAILURE;
         }
 
+        if ($this->dryRun) {
+            $this->warn('Mode dry-run: tidak ada perubahan yang ditulis.');
+        }
+
         if ($this->option('force')) {
-            DB::statement('SET FOREIGN_KEY_CHECKS=0');
-            Order::truncate();
-            Product::truncate();
-            User::where('is_admin', false)->delete();
-            DB::statement('SET FOREIGN_KEY_CHECKS=1');
+            if (! $this->dryRun) {
+                DB::statement('SET FOREIGN_KEY_CHECKS=0');
+
+                try {
+                    Order::truncate();
+                    Product::truncate();
+                    User::where('is_admin', false)->delete();
+                } finally {
+                    DB::statement('SET FOREIGN_KEY_CHECKS=1');
+                }
+            }
+
             $this->warn('Data order, produk, dan user non-admin dibersihkan.');
         } elseif (Product::exists() || Order::exists()) {
             $this->error('Produk/order sudah ada. Jalankan dengan --force untuk menimpa.');
@@ -45,10 +67,9 @@ class ImportLegacyData extends Command
         $userMap = $this->importUsers();
         $productMap = $this->importProducts();
         $this->importOrders($userMap, $productMap);
-        $this->createAdmin();
 
         $this->newLine();
-        $this->info('Import selesai.');
+        $this->info($this->dryRun ? 'Dry-run selesai.' : 'Import selesai.');
         $this->table(
             ['Tabel', 'Jumlah'],
             [
@@ -80,18 +101,18 @@ class ImportLegacyData extends Command
             }
             $usedUsernames[] = strtolower($username);
 
-            $user = User::updateOrCreate(
+            $user = $this->dryRun ? null : User::updateOrCreate(
                 ['email' => $row->email],
                 [
                     'name' => $row->nama ?: $username,
                     'username' => $username,
-                    'password' => $row->password ?: Hash::make('password'),
+                    'password' => $row->password ?: Hash::make(Str::random(20)),
                     'foto_profile' => $this->resolveFile($row->foto, ['uploads/']),
                 ]
             );
 
             if (! empty($row->email)) {
-                $map[$row->email] = $user->id;
+                $map[$row->email] = $user?->id ?? 0;
             }
         }
 
@@ -109,21 +130,20 @@ class ImportLegacyData extends Command
         $map = [];
 
         foreach ($rows as $row) {
-            $foto = $this->resolveFile($row->foto_produk, ['foto_produk/']);
             $slug = Product::uniqueSlug($row->nama_produk ?: 'paket-'.$row->id_produk);
 
-            $product = Product::updateOrCreate(
+            $product = $this->dryRun ? null : Product::updateOrCreate(
                 ['slug' => $slug],
                 [
                     'nama_produk' => $row->nama_produk ?: 'Paket Foto',
                     'deskripsi_produk' => $row->deskripsi_produk,
                     'harga_produk' => (int) $row->harga_produk,
-                    'foto_produk' => $foto,
+                    'foto_produk' => $this->resolveFile($row->foto_produk, ['foto_produk/', 'uploads/']),
                     'is_active' => true,
                 ]
             );
 
-            $map[(int) $row->id_produk] = $product->id;
+            $map[(int) $row->id_produk] = $product?->id ?? 0;
         }
 
         $this->info(count($rows).' produk diimport.');
@@ -144,6 +164,10 @@ class ImportLegacyData extends Command
                 ?? $this->resolveDate($row->tanggal_order ?? null)
                 ?? now();
 
+            if ($this->dryRun) {
+                continue;
+            }
+
             Order::create([
                 'user_id' => $userMap[$row->email] ?? null,
                 'product_id' => $productMap[(int) $row->id_produk] ?? null,
@@ -159,21 +183,8 @@ class ImportLegacyData extends Command
         $this->info(count($rows).' order diimport.');
     }
 
-    private function createAdmin(): void
-    {
-        User::updateOrCreate(
-            ['username' => 'admin'],
-            [
-                'name' => 'Administrator',
-                'email' => 'admin@ruangrona.test',
-                'password' => Hash::make('admin'),
-                'is_admin' => true,
-            ]
-        );
-    }
-
     /**
-     * Cari lokasi file yang benar-benar ada di storage/app/public.
+     * Cari lokasi file yang benar-benar ada di storage (private lalu public).
      *
      * @param  array<int, string>  $prefixes
      */
@@ -185,14 +196,25 @@ class ImportLegacyData extends Command
             return null;
         }
 
-        $candidates = array_merge([$value, ltrim($value, '/')], array_map(
+        $candidates = array_merge([$value], array_map(
             fn (string $prefix) => $prefix.ltrim($value, '/'),
             $prefixes
         ));
 
-        foreach ($candidates as $candidate) {
-            if (is_file($this->publicPath.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $candidate))) {
-                return str_replace('\\', '/', $candidate);
+        foreach ($this->storageRoots as $root) {
+            foreach ($candidates as $candidate) {
+                $candidate = str_replace('\\', '/', ltrim($candidate, '/'));
+
+                $path = realpath($root.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $candidate));
+
+                // Pastikan file tetap berada di dalam root storage (cegah path traversal).
+                if ($path === false || ! is_file($path) || ! str_starts_with($path, realpath($root))) {
+                    continue;
+                }
+
+                $relative = str_replace('\\', '/', substr($path, strlen(realpath($root)) + 1));
+
+                return $relative;
             }
         }
 

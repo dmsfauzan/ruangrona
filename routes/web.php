@@ -17,9 +17,12 @@ Route::get('/paket/{product}', [ProductController::class, 'show'])->name('produc
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    Route::get('/status-order', [OrderController::class, 'index'])->name('orders.index');
-    Route::get('/status-order/{order}', [OrderController::class, 'show'])->name('orders.show');
-    Route::post('/paket/{product}/pesan', [OrderController::class, 'store'])->name('orders.store');
+    Route::middleware('verified')->group(function () {
+        Route::get('/status-order', [OrderController::class, 'index'])->name('orders.index');
+        Route::get('/status-order/{order}', [OrderController::class, 'show'])->name('orders.show');
+        Route::get('/status-order/{order}/bukti-pembayaran', [OrderController::class, 'bukti'])->name('orders.payment-proof');
+        Route::post('/paket/{product}/pesan', [OrderController::class, 'store'])->name('orders.store');
+    });
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

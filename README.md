@@ -15,7 +15,7 @@ Platform untuk memesan paket foto, mengunggah bukti pembayaran, memantau status 
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-38BDF8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![Filament](https://img.shields.io/badge/Filament-5-F59E0B?logo=laravel&logoColor=white)](https://filamentphp.com)
 [![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com)
-[![Tests](https://img.shields.io/badge/tests-37%20passing-brightgreen)](#-testing)
+[![Tests](https://img.shields.io/badge/tests-41%20passing-brightgreen)](.github/workflows/tests.yml)
 [![License](https://img.shields.io/badge/license-MIT-green)](#-lisensi)
 
 <a href="https://github.com/dmsfauzan/ruangrona">Repository</a> ·
@@ -155,14 +155,18 @@ Aplikasi berjalan di `http://127.0.0.1:8000`. Saat pengembangan gunakan `npm run
 
 ## Akun Admin Default
 
-Dibuat otomatis oleh seeder.
+Dibuat otomatis oleh seeder dengan **password acak**. Kredensial dicetak sekali di terminal saat seeding:
 
-| Field | Nilai |
-| --- | --- |
-| Email | `admin@ruangrona.test` |
-| Password | `admin` |
+```bash
+php artisan db:seed
+```
 
-> **Penting:** login admin memakai **email**, bukan username. Segera ubah password setelah login pertama.
+```text
+Email    : admin@ruangrona.test
+Password : <password acak 20 karakter>
+```
+
+> **Penting:** login admin memakai **email**, bukan username. Catat password dari output seeder dan segera ubah setelah login pertama.
 
 ---
 
@@ -193,6 +197,8 @@ php artisan test
 ```
 
 > `pdo_sqlite` tidak dipakai; `phpunit.xml` diarahkan langsung ke MySQL.
+
+GitHub Actions menjalankan `vendor/bin/pint --test` dan `php artisan test` pada setiap push & pull request (`.github/workflows/tests.yml`).
 
 ---
 

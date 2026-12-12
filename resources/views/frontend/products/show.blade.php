@@ -65,9 +65,10 @@
 
                                     <div>
                                         <label for="telepon" class="form-label">No. Handphone</label>
-                                        <input type="tel" id="telepon" name="telepon" value="{{ old('telepon') }}" placeholder="08xxxxxxxxxx" required
+                                        <input type="tel" id="telepon" name="telepon" value="{{ old('telepon') }}" placeholder="08xxxxxxxxxx" inputmode="tel" pattern="[0-9+\-\s()]+" required
+                                               @error('telepon') aria-invalid="true" aria-describedby="telepon-error" @enderror
                                                class="w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-primary-500 focus:ring-primary-500 @error('telepon') border-red-400 @enderror">
-                                        @error('telepon')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                                        @error('telepon')<p id="telepon-error" class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
                                     </div>
 
                                     <div>

@@ -7,6 +7,8 @@ use App\Models\Order;
 use App\Models\Product;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class OrderController extends Controller
 {
@@ -16,7 +18,7 @@ class OrderController extends Controller
             ->orders()
             ->with('product')
             ->latest()
-            ->get();
+            ->paginate(10);
 
         return view('frontend.orders.index', compact('orders'));
     }
@@ -32,9 +34,11 @@ class OrderController extends Controller
 
     public function store(StoreOrderRequest $request, Product $product): RedirectResponse
     {
+        abort_unless($product->is_active, 404);
+
         $data = $request->validated();
 
-        $path = $request->file('bukti_pembayaran')->store('uploads/bukti', 'public');
+        $path = $request->file('bukti_pembayaran')->store('uploads/bukti', 'local');
 
         $order = Order::create([
             'user_id' => $request->user()->id,
@@ -50,5 +54,25 @@ class OrderController extends Controller
         return redirect()
             ->route('orders.show', $order)
             ->with('status', 'Pesanan berhasil dibuat. Silakan tunggu konfirmasi dari admin.');
+    }
+
+    /**
+     * Sajikan bukti pembayaran hanya untuk pemilik order atau admin.
+     */
+    public function bukti(Order $order): StreamedResponse
+    {
+        $this->authorize('view', $order);
+
+        abort_if(empty($order->bukti_pembayaran), 404);
+
+        // File baru disimpan di disk private; fallback ke disk public untuk data legacy.
+        $disk = Storage::disk('local');
+
+        if (! $disk->exists($order->bukti_pembayaran)) {
+            $disk = Storage::disk('public');
+            abort_unless($disk->exists($order->bukti_pembayaran), 404);
+        }
+
+        return $disk->download($order->bukti_pembayaran);
     }
 }

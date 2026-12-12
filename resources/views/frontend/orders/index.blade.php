@@ -54,6 +54,10 @@
                     </tbody>
                 </table>
             </div>
+
+            <div class="border-t border-gray-100 px-5 py-4">
+                {{ $orders->links() }}
+            </div>
         @endif
     </div>
 @endsection

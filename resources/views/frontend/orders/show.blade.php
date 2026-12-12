@@ -66,18 +66,10 @@
                 <div class="card-header"><h3 class="card-title">Bukti Pembayaran</h3></div>
                 <div class="card-body">
                     @if ($order->bukti_pembayaran)
-                        @php $ext = strtolower(pathinfo($order->bukti_pembayaran, PATHINFO_EXTENSION)); @endphp
-                        @if (in_array($ext, ['jpg', 'jpeg', 'png']))
-                            <a href="{{ \Illuminate\Support\Facades\Storage::url($order->bukti_pembayaran) }}" target="_blank" rel="noopener" class="inline-block">
-                                <img src="{{ \Illuminate\Support\Facades\Storage::url($order->bukti_pembayaran) }}"
-                                     alt="Bukti pembayaran" class="max-h-72 rounded-xl border border-gray-200 object-cover">
-                            </a>
-                        @else
-                            <a href="{{ \Illuminate\Support\Facades\Storage::url($order->bukti_pembayaran) }}" target="_blank" rel="noopener" class="btn-secondary">
-                                <svg class="h-5 w-5 text-red-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-                                Lihat Bukti Pembayaran (PDF)
-                            </a>
-                        @endif
+                        <a href="{{ route('orders.payment-proof', $order) }}" class="btn-secondary">
+                            <svg aria-hidden="true" class="h-5 w-5 text-primary-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-4.5-4.5L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                            Unduh Bukti Pembayaran
+                        </a>
                     @else
                         <p class="text-sm text-gray-500">Bukti pembayaran tidak tersedia.</p>
                     @endif

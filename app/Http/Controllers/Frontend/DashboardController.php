@@ -12,16 +12,18 @@ class DashboardController extends Controller
     {
         $user = auth()->user();
 
-        $orders = $user->orders()->with('product')->latest()->get();
-
         $stats = [
-            'total' => $orders->count(),
-            'pending' => $orders->where('status', Order::STATUS_PENDING)->count(),
-            'confirmed' => $orders->where('status', Order::STATUS_CONFIRMED)->count(),
-            'completed' => $orders->where('status', Order::STATUS_COMPLETED)->count(),
+            'total' => $user->orders()->count(),
+            'pending' => $user->orders()->where('status', Order::STATUS_PENDING)->count(),
+            'confirmed' => $user->orders()->where('status', Order::STATUS_CONFIRMED)->count(),
+            'completed' => $user->orders()->where('status', Order::STATUS_COMPLETED)->count(),
         ];
 
-        $recentOrders = $orders->take(5);
+        $recentOrders = $user->orders()
+            ->with('product')
+            ->latest()
+            ->limit(5)
+            ->get();
 
         return view('frontend.dashboard', compact('stats', 'recentOrders'));
     }

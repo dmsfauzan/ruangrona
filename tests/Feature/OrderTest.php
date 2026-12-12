@@ -52,7 +52,7 @@ class OrderTest extends TestCase
 
     public function test_authenticated_user_can_create_order(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $user = User::factory()->create();
         $product = $this->product();
@@ -67,16 +67,64 @@ class OrderTest extends TestCase
 
         $response->assertRedirect();
 
+        $order = Order::where('user_id', $user->id)->firstOrFail();
+
         $this->assertDatabaseHas('orders', [
             'user_id' => $user->id,
             'product_id' => $product->id,
             'status' => Order::STATUS_PENDING,
         ]);
+
+        Storage::disk('local')->assertExists($order->bukti_pembayaran);
+    }
+
+    public function test_unverified_user_can_view_dashboard(): void
+    {
+        $user = User::factory()->unverified()->create();
+
+        $this->actingAs($user)->get('/dashboard')->assertOk();
+    }
+
+    public function test_unverified_user_cannot_create_order(): void
+    {
+        Storage::fake('local');
+
+        $user = User::factory()->unverified()->create();
+        $product = $this->product();
+
+        $this->actingAs($user)->post(route('orders.store', $product), [
+            'nama' => 'Budi Santoso',
+            'email' => 'budi@example.com',
+            'telepon' => '08123456789',
+            'tanggal' => now()->addDay()->format('Y-m-d'),
+            'bukti_pembayaran' => UploadedFile::fake()->image('bukti.jpg'),
+        ])->assertRedirect(route('verification.notice'));
+
+        $this->assertDatabaseCount('orders', 0);
+    }
+
+    public function test_inactive_product_cannot_be_ordered(): void
+    {
+        Storage::fake('local');
+
+        $user = User::factory()->create();
+        $product = $this->product();
+        $product->update(['is_active' => false]);
+
+        $this->actingAs($user)->post(route('orders.store', $product), [
+            'nama' => 'Budi Santoso',
+            'email' => 'budi@example.com',
+            'telepon' => '08123456789',
+            'tanggal' => now()->addDay()->format('Y-m-d'),
+            'bukti_pembayaran' => UploadedFile::fake()->image('bukti.jpg'),
+        ])->assertNotFound();
+
+        $this->assertDatabaseCount('orders', 0);
     }
 
     public function test_order_requires_valid_data(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
 
         $user = User::factory()->create();
         $product = $this->product();
@@ -110,6 +158,33 @@ class OrderTest extends TestCase
 
         $this->actingAs($other)->get(route('orders.show', $order))->assertForbidden();
         $this->actingAs($owner)->get(route('orders.show', $order))->assertOk();
+    }
+
+    public function test_payment_proof_is_only_served_to_order_owner_or_admin(): void
+    {
+        Storage::fake('local');
+
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+        $admin = User::factory()->create(['is_admin' => true]);
+        $product = $this->product();
+
+        Storage::disk('local')->put('uploads/bukti/bukti.jpg', 'dummy');
+
+        $order = Order::create([
+            'user_id' => $owner->id,
+            'product_id' => $product->id,
+            'nama_pelanggan' => $owner->name,
+            'email' => $owner->email,
+            'telepon' => '08123456789',
+            'tanggal_booking' => now()->addDay(),
+            'bukti_pembayaran' => 'uploads/bukti/bukti.jpg',
+            'status' => Order::STATUS_PENDING,
+        ]);
+
+        $this->actingAs($other)->get(route('orders.payment-proof', $order))->assertForbidden();
+        $this->actingAs($owner)->get(route('orders.payment-proof', $order))->assertOk();
+        $this->actingAs($admin)->get(route('orders.payment-proof', $order))->assertOk();
     }
 
     public function test_authenticated_user_can_view_dashboard(): void

@@ -37,9 +37,8 @@ class PasswordResetLinkController extends Controller
             $request->only('email')
         );
 
-        return $status == Password::RESET_LINK_SENT
-                    ? back()->with('status', __($status))
-                    : back()->withInput($request->only('email'))
-                        ->withErrors(['email' => __($status)]);
+        // Selalu gunakan respons yang sama agar keberadaan email tidak dapat ditebak.
+        return back()->withInput($request->only('email'))
+            ->with('status', __('If your email exists in our records, a password reset link has been sent.'));
     }
 }

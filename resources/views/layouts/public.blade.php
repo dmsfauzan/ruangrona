@@ -49,10 +49,12 @@
                 @auth
                     <div class="relative hidden md:block" x-data="{ open: false }">
                         <button @click="open = !open" @click.outside="open = false"
-                                class="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 transition hover:bg-gray-100">
-                            <img src="{{ $navFoto }}" alt="Avatar" class="h-9 w-9 rounded-full object-cover ring-2 ring-gray-100">
+                                :aria-expanded="open" aria-haspopup="true"
+                                aria-label="Menu akun {{ $navUser->name }}"
+                                class="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
+                            <img src="{{ $navFoto }}" alt="" class="h-9 w-9 rounded-full object-cover ring-2 ring-gray-100">
                             <span class="text-sm font-medium text-gray-700">{{ $navUser->name }}</span>
-                            <svg class="h-4 w-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                            <svg aria-hidden="true" class="h-4 w-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
                         </button>
                         <div x-show="open" x-cloak x-transition @click.outside="open = false"
                              class="absolute right-0 mt-2 w-52 rounded-xl border border-gray-100 bg-white py-1.5 shadow-dropdown">
@@ -71,14 +73,16 @@
                     <a href="{{ route('register') }}" class="hidden rounded-lg bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-primary-600 sm:block">Daftar</a>
                 @endauth
 
-                <button @click="open = !open" class="rounded-lg p-2 text-gray-500 hover:bg-gray-100 md:hidden">
-                    <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                <button @click="open = !open" :aria-expanded="open" aria-controls="mobile-navigation"
+                        aria-label="Buka menu navigasi"
+                        class="rounded-lg p-2 text-gray-500 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 md:hidden">
+                    <svg aria-hidden="true" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
             </div>
         </div>
 
         {{-- Mobile menu --}}
-        <div x-show="open" x-cloak x-transition class="border-t border-gray-100 bg-white md:hidden">
+        <div id="mobile-navigation" x-show="open" x-cloak x-transition class="border-t border-gray-100 bg-white md:hidden">
             <div class="space-y-1 px-4 py-4">
                 @foreach ($navLinks as $link)
                     <a href="{{ route($link['route']) }}"
@@ -124,13 +128,7 @@
                         <span class="text-lg font-bold text-gray-900">Ruang Rona</span>
                     </a>
                     <p class="mt-4 text-sm text-gray-500">Studio foto profesional di Jakarta Timur. Mengabadikan momen terbaikmu dengan hasil berkualitas.</p>
-                    <div class="mt-5 flex gap-3">
-                        @foreach (['facebook-f', 'twitter', 'instagram', 'linkedin-in'] as $social)
-                            <a href="#" class="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 transition hover:border-primary-200 hover:text-primary-600">
-                                <i class="fab fa-{{ $social }}"></i>
-                            </a>
-                        @endforeach
-                    </div>
+
                 </div>
 
                 <div>
